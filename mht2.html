@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>抹茶的棉花糖 · 后台管理</title>
+  <style>
+    :root {
+      --bg-1: #e8f3ff; --bg-2: #f4f8ff; --bg-3: #e3efff;
+      --card: rgba(255, 255, 255, 0.88); --card-strong: rgba(255, 255, 255, 0.96);
+      --ink: #13294b; --muted: #536b8d; --blue: #2f7cf6; --blue-dark: #1d5ed1;
+      --blue-soft: #e6f0ff; --blue-glow: rgba(47, 124, 246, 0.22); --border: rgba(39, 98, 189, 0.14);
+      --danger: #c44536; --danger-soft: #fff0ee; --star: #d9820b; --star-soft: #fff7e6;
+      --shadow: 0 20px 50px rgba(24, 67, 138, 0.1); --shadow-sm: 0 8px 20px rgba(24, 67, 138, 0.06);
+      --radius-lg: 24px; --radius-md: 16px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; min-height: 100dvh; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; color: var(--ink); background: radial-gradient(circle at 12% 8%, rgba(114, 177, 255, 0.35), transparent 42%), radial-gradient(circle at 88% 12%, rgba(164, 212, 255, 0.45), transparent 45%), radial-gradient(circle at 70% 90%, rgba(128, 186, 255, 0.24), transparent 40%), linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 52%, var(--bg-3) 100%); padding: clamp(16px, 3vw, 32px) clamp(14px, 3vw, 28px) 48px; }
+    #snowCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .wrap { position: relative; z-index: 1; width: 100%; max-width: 1180px; margin: 0 auto; display: grid; gap: clamp(14px, 2vw, 20px); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .topbar { padding: clamp(16px, 2.5vw, 24px); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .avatar-wrap { width: 58px; height: 58px; border-radius: 18px; padding: 3px; background: linear-gradient(135deg, #6ab3ff, var(--blue)); box-shadow: 0 10px 22px var(--blue-glow); flex-shrink: 0; position: relative; }
+    .avatar-img { width: 100%; height: 100%; border-radius: 15px; object-fit: cover; display: block; background: #dcebff; }
+    .brand h1 { margin: 0; font-size: clamp(18px, 2.4vw, 23px); }
+    .brand p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn, .btn-outline, .ghost-btn { font-family: inherit; cursor: pointer; border-radius: 12px; transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease; }
+    .btn { border: 0; padding: 11px 20px; font-size: 14px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #4a96ff, var(--blue)); box-shadow: 0 10px 22px var(--blue-glow); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-outline { border: 1px solid rgba(47, 124, 246, 0.28); padding: 9px 14px; font-size: 13px; font-weight: 600; color: var(--blue-dark); background: var(--card-strong); text-decoration: none; display: inline-flex; align-items: center; }
+    .ghost-btn { border: 1px solid var(--border); padding: 8px 12px; font-size: 12.5px; color: var(--muted); background: rgba(255, 255, 255, 0.78); }
+    .ghost-btn.active { color: var(--blue-dark); background: var(--blue-soft); border-color: rgba(47, 124, 246, 0.35); font-weight: 600; }
+    .ghost-btn.star.active { color: var(--star); background: var(--star-soft); border-color: rgba(217, 130, 11, 0.35); font-weight: 600; }
+    .ghost-btn.danger:hover { color: var(--danger); background: var(--danger-soft); border-color: rgba(196, 69, 54, 0.35); }
+    .login-card { max-width: 420px; width: 100%; margin: 24px auto; padding: clamp(22px, 4vw, 32px); }
+    .login-card h2 { margin: 0 0 6px; font-size: 20px; }
+    .login-card p { margin: 0 0 20px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 7px; }
+    input[type="text"], input[type="password"], input[type="search"] { width: 100%; border: 1px solid var(--border); border-radius: 14px; background: var(--card-strong); color: var(--ink); font-family: inherit; font-size: 14.5px; padding: 11px 14px; outline: none; }
+    .dashboard { display: none; gap: clamp(14px, 2vw, 20px); }
+    .dashboard.is-open { display: grid; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .stat-box { padding: 16px 18px; border-radius: var(--radius-md); background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+    .stat-label { font-size: 12.5px; color: var(--muted); }
+    .stat-value { font-size: 24px; font-weight: 700; margin-top: 4px; color: var(--blue-dark); }
+    .toolbar { padding: 16px 18px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .search-wrap { flex: 1 1 240px; min-width: 200px; }
+    .filter-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .list-panel { padding: 18px; }
+    .msg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .msg-card { background: var(--card-strong); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px; }
+    .msg-card.is-unread { border-left: 4px solid var(--blue); }
+    .msg-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+    .author { font-weight: 700; color: var(--blue-dark); font-size: 14px; }
+    .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-dark); font-weight: 600; }
+    .pill.read { background: #eef2f7; color: var(--muted); }
+    .msg-content { margin: 0; font-size: 14.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; flex: 1; }
+    .msg-foot { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid rgba(39, 98, 189, 0.08); }
+    .status { font-size: 13px; color: var(--muted); min-height: 20px; }
+    .status.ok { color: var(--blue-dark); font-weight: 600; }
+    .status.err { color: var(--danger); font-weight: 600; }
+    .empty { text-align: center; color: var(--muted); padding: 36px 16px; border: 1px dashed rgba(39, 98, 189, 0.25); border-radius: 18px; background: rgba(240, 247, 255, 0.6); }
+    @media (max-width: 640px) { .stats-grid { grid-template-columns: 1fr; } .top-actions { width: 100%; } .top-actions > * { flex: 1; justify-content: center; } }
+    @media (prefers-reduced-motion: reduce) { #snowCanvas { display: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <header class="card topbar">
+      <div class="brand">
+        <div class="avatar-wrap"><img class="avatar-img" src="https://rueyyuan.github.io/mocha/mocha.jpg" alt="抹茶头像" /></div>
+        <div>
+          <h1>抹茶棉花糖 · 后台</h1>
+          <p id="subInfo">投稿审核与直播念稿控制台</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="ghost-btn" id="toggleSnowBtn">雪花：开</button>
+        <a class="btn-outline" href="./mht1.html">返回投递页</a>
+        <button type="button" class="ghost-btn danger" id="logoutBtn">退出登入</button>
+      </div>
+    </header>
+
+    <form class="card login-card" id="loginCard">
+      <h2>管理员登入</h2>
+      <p>使用后台账号登录后查看、筛选、收藏与删除抹茶收到的棉花糖。</p>
+      <div class="field"><label for="username">账号</label><input id="username" type="text" autocomplete="username" required placeholder="例如：mocha" /></div>
+      <div class="field"><label for="password">密码</label><input id="password" type="password" autocomplete="current-password" required placeholder="请输入密码" /></div>
+      <div class="status" id="loginStatus"></div>
+      <button type="submit" class="btn" id="loginBtn" style="width:100%;margin-top:8px;">登入后台</button>
+    </form>
+
+    <main class="dashboard" id="dashboard">
+      <section class="stats-grid">
+        <div class="stat-box"><div class="stat-label">全部投稿</div><div class="stat-value" id="statTotal">0</div></div>
+        <div class="stat-box"><div class="stat-label">未读棉花糖</div><div class="stat-value" id="statUnread">0</div></div>
+        <div class="stat-box"><div class="stat-label">已收藏重点</div><div class="stat-value" id="statStarred">0</div></div>
+      </section>
+
+      <section class="card toolbar">
+        <div class="search-wrap"><input id="searchInput" type="search" placeholder="搜索昵称或棉花糖内容……" /></div>
+        <div class="filter-group">
+          <button type="button" class="ghost-btn active" data-filter="all">全部</button>
+          <button type="button" class="ghost-btn" data-filter="unread">未读</button>
+          <button type="button" class="ghost-btn" data-filter="starred">收藏</button>
+          <button type="button" class="btn-outline" id="refreshBtn">刷新</button>
+        </div>
+        <div class="status" id="listStatus"></div>
+      </section>
+
+      <section class="card list-panel"><div class="msg-grid" id="msgGrid"></div></section>
+    </main>
+  </div>
+
+  <script>
+    // 改成你的后端 HTTPS 域名（不要带末尾斜杠），例如 "https://api.example.com"
+    const CONFIG = {
+      apiBase: "",
+      streamer: "matcha",
+      loginPath: "/api/admin/login",
+      listPath: "/api/admin/messages",
+      deleteBasePath: "/api/admin/messages/",
+      readBasePath: "/api/admin/messages/",
+      starBasePath: "/api/admin/messages/",
+      demoMode: false,
+      snow: { enabled: true, maxCount: 55, wind: 0.35 }
+    };
+
+    const TOKEN_KEY = "matcha_admin_token_v1";
+    const META_KEY = "matcha_admin_local_meta_v1";
+
+    function apiUrl(path) {
+      const base = (CONFIG.apiBase || "").replace(/\/+$/, "");
+      return `${base}${path}`;
+    }
+
+    const loginCard = document.getElementById("loginCard");
+    const loginForm = loginCard;
+    const loginBtn = document.getElementById("loginBtn");
+    const loginStatus = document.getElementById("loginStatus");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const dashboard = document.getElementById("dashboard");
+    const subInfo = document.getElementById("subInfo");
+    const statTotal = document.getElementById("statTotal");
+    const statUnread = document.getElementById("statUnread");
+    const statStarred = document.getElementById("statStarred");
+    const searchInput = document.getElementById("searchInput");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const listStatus = document.getElementById("listStatus");
+    const msgGrid = document.getElementById("msgGrid");
+
+    let messages = [];
+    let currentFilter = "all";
+    let demoSignedOut = false;
+
+    (function initSnow() {
+      const canvas = document.getElementById("snowCanvas");
+      const btn = document.getElementById("toggleSnowBtn");
+      const ctx = canvas.getContext("2d");
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let enabled = CONFIG.snow.enabled && !reduced;
+      let w = 0, h = 0, flakes = [], raf = null;
+      function makeFlake(randY = true) { const r = 1.4 + Math.random() * 2.8; return { x: Math.random() * w, y: randY ? Math.random() * h : -12, r, vy: 0.55 + Math.random() * 1.1, phase: Math.random() * Math.PI * 2, alpha: 0.45 + Math.random() * 0.45 }; }
+      function resize() { const dpr = Math.min(window.devicePixelRatio || 1, 2); w = window.innerWidth; h = window.innerHeight; canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); flakes = Array.from({ length: w < 640 ? 28 : CONFIG.snow.maxCount }, () => makeFlake(true)); }
+      function tick(now) { if (!enabled || document.hidden) { raf = null; return; } ctx.clearRect(0, 0, w, h); for (const f of flakes) { f.y += f.vy; f.x += Math.sin(now * 0.001 + f.phase) * 0.5 + CONFIG.snow.wind * 0.3; if (f.y - f.r > h) Object.assign(f, makeFlake(false)); if (f.x > w + 10) f.x = -10; if (f.x < -10) f.x = w + 10; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(255,255,255,${f.alpha})`; ctx.fill(); } raf = requestAnimationFrame(tick); }
+      function sync() { btn.textContent = enabled ? "雪花：开" : "雪花：关"; canvas.style.display = enabled ? "block" : "none"; }
+      btn.addEventListener("click", () => { enabled = !enabled; sync(); if (enabled && !raf) raf = requestAnimationFrame(tick); });
+      window.addEventListener("resize", resize, { passive: true });
+      document.addEventListener("visibilitychange", () => { if (!document.hidden && enabled && !raf) raf = requestAnimationFrame(tick); });
+      resize(); sync(); if (enabled) raf = requestAnimationFrame(tick);
+    })();
+
+    function getToken() { return sessionStorage.getItem(TOKEN_KEY) || ""; }
+    function setToken(t) { t ? (sessionStorage.setItem(TOKEN_KEY, t), demoSignedOut = false) : sessionStorage.removeItem(TOKEN_KEY); syncAuthUI(); }
+    function loadLocalMeta() { try { return JSON.parse(localStorage.getItem(META_KEY) || "{}"); } catch { return {}; } }
+    function saveLocalMeta(meta) { localStorage.setItem(META_KEY, JSON.stringify(meta)); }
+    function setStatus(el, text, type = "") { el.textContent = text; el.className = `status ${type}`.trim(); }
+
+    function syncAuthUI() {
+      const hasToken = Boolean(getToken());
+      const authed = hasToken || (CONFIG.demoMode && !demoSignedOut);
+      loginCard.style.display = authed ? "none" : "block";
+      dashboard.classList.toggle("is-open", authed);
+      logoutBtn.disabled = !authed; logoutBtn.style.opacity = authed ? "1" : "0.55";
+      subInfo.textContent = hasToken ? "投稿审核与直播念稿控制台" : (CONFIG.demoMode && !demoSignedOut ? "演示预览模式（未连接后端）" : "请先登入后台");
+      if (authed) fetchMessages();
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      loginBtn.disabled = true; setStatus(loginStatus, "正在登入……");
+      try {
+        const res = await fetch(apiUrl(CONFIG.loginPath), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password, streamer: CONFIG.streamer }) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const token = data.token || data.access_token || "";
+        if (!token) throw new Error("未返回 token");
+        loginForm.reset(); setToken(token);
+      } catch (err) {
+        setStatus(loginStatus, `登入失败（${err.message || "网络异常"}）`, "err");
+      } finally {
+        loginBtn.disabled = false;
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => { sessionStorage.removeItem(TOKEN_KEY); demoSignedOut = true; messages = []; render(); setStatus(loginStatus, "已退出登入", "ok"); syncAuthUI(); });
+
+    async function fetchMessages() {
+      setStatus(listStatus, "同步中……");
+      if (CONFIG.demoMode && !getToken()) {
+        messages = [
+          { id: "1", nickname: "喝冰美式", content: "抹茶今晚状态好好，唱歌声音好温柔！", created_at: "19:02", read: false, starred: false },
+          { id: "2", nickname: "匿名", content: "想听一首偏爱的老歌，什么时候有空唱呀？", created_at: "19:10", read: true, starred: true },
+          { id: "3", nickname: "路过的猫", content: "刚下班赶来蹲直播，注意喝水别太累。", created_at: "19:16", read: false, starred: false }
+        ];
+        render(); setStatus(listStatus, "演示数据", "ok"); return;
+      }
+      try {
+        const url = new URL(apiUrl(CONFIG.listPath), window.location.href);
+        url.searchParams.set("streamer", CONFIG.streamer);
+        const res = await fetch(url.toString(), { headers: { Authorization: `Bearer ${getToken()}` } });
+        if (res.status === 401 || res.status === 403) { setToken(""); return; }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const rawList = Array.isArray(data) ? data : (data.items || data.messages || data.data || []);
+        const meta = loadLocalMeta();
+        messages = rawList.map((m) => {
+          const id = String(m.id ?? m._id ?? "");
+          const local = meta[id] || {};
+          return { id, nickname: m.nickname || "匿名", content: m.content || m.message || "", created_at: m.created_at || m.createdAt || m.timeText || "", read: Boolean(m.read ?? m.is_read ?? local.read), starred: Boolean(m.starred ?? m.is_starred ?? local.starred) };
+        });
+        render(); setStatus(listStatus, "已同步", "ok");
+      } catch (err) {
+        setStatus(listStatus, `同步失败（${err.message || "网络异常"}）`, "err");
+      }
+    }
+
+    function updateLocalFlag(id, patch) { const meta = loadLocalMeta(); meta[id] = { ...(meta[id] || {}), ...patch }; saveLocalMeta(meta); }
+    async function toggleRead(item) { item.read = !item.read; updateLocalFlag(item.id, { read: item.read }); render(); if (getToken() && item.id) fetch(apiUrl(`${CONFIG.readBasePath}${encodeURIComponent(item.id)}/read`), { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` }, body: JSON.stringify({ read: item.read }) }).catch(() => {}); }
+    async function toggleStar(item) { item.starred = !item.starred; updateLocalFlag(item.id, { starred: item.starred }); render(); if (getToken() && item.id) fetch(apiUrl(`${CONFIG.starBasePath}${encodeURIComponent(item.id)}/star`), { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` }, body: JSON.stringify({ starred: item.starred }) }).catch(() => {}); }
+
+    async function deleteMessage(item) {
+      if (getToken() && item.id) {
+        try {
+          const res = await fetch(apiUrl(`${CONFIG.deleteBasePath}${encodeURIComponent(item.id)}`), { method: "DELETE", headers: { Authorization: `Bearer ${getToken()}` } });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        } catch (err) {
+          setStatus(listStatus, `删除失败（${err.message || "网络异常"}）`, "err"); return;
+        }
+      }
+      messages = messages.filter((m) => m.id !== item.id); render(); setStatus(listStatus, "已删除", "ok");
+    }
+
+    async function copyForLive(item) {
+      const text = `【${item.nickname || "匿名"}】${item.content}`;
+      try { await navigator.clipboard.writeText(text); setStatus(listStatus, "已复制念稿内容", "ok"); } catch { setStatus(listStatus, "复制失败，请手动选中文本", "err"); }
+      if (!item.read) toggleRead(item);
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      statTotal.textContent = messages.length;
+      statUnread.textContent = messages.filter((m) => !m.read).length;
+      statStarred.textContent = messages.filter((m) => m.starred).length;
+      const filtered = messages.filter((m) => {
+        if (currentFilter === "unread" && m.read) return false;
+        if (currentFilter === "starred" && !m.starred) return false;
+        if (!q) return true;
+        return m.nickname.toLowerCase().includes(q) || m.content.toLowerCase().includes(q);
+      });
+      msgGrid.innerHTML = "";
+      if (!filtered.length) { msgGrid.innerHTML = `<div class="empty" style="grid-column:1/-1;">没有符合条件的棉花糖投稿。</div>`; return; }
+      for (const item of filtered) {
+        const card = document.createElement("article"); card.className = `msg-card ${item.read ? "" : "is-unread"}`.trim();
+        const head = document.createElement("div"); head.className = "msg-head";
+        const left = document.createElement("span"); left.innerHTML = `<span class="author"></span> <span class="pill ${item.read ? "read" : ""}"></span>`;
+        left.querySelector(".author").textContent = item.nickname || "匿名"; left.querySelector(".pill").textContent = item.read ? "已读" : "未读";
+        const time = document.createElement("span"); time.textContent = item.created_at || "";
+        head.append(left, time);
+        const body = document.createElement("p"); body.className = "msg-content"; body.textContent = item.content;
+        const foot = document.createElement("div"); foot.className = "msg-foot";
+        const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "ghost-btn"; copyBtn.textContent = "复制念稿"; copyBtn.addEventListener("click", () => copyForLive(item));
+        const readBtn = document.createElement("button"); readBtn.type = "button"; readBtn.className = `ghost-btn ${item.read ? "active" : ""}`.trim(); readBtn.textContent = item.read ? "标为未读" : "标为已读"; readBtn.addEventListener("click", () => toggleRead(item));
+        const starBtn = document.createElement("button"); starBtn.type = "button"; starBtn.className = `ghost-btn star ${item.starred ? "active" : ""}`.trim(); starBtn.textContent = item.starred ? "已收藏" : "收藏"; starBtn.addEventListener("click", () => toggleStar(item));
+        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "ghost-btn danger"; delBtn.textContent = "删除"; delBtn.addEventListener("click", () => deleteMessage(item));
+        foot.append(copyBtn, readBtn, starBtn, delBtn); card.append(head, body, foot); msgGrid.appendChild(card);
+      }
+    }
+
+    document.querySelectorAll("[data-filter]").forEach((btn) => { btn.addEventListener("click", () => { currentFilter = btn.dataset.filter; document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("active", b === btn)); render(); }); });
+    searchInput.addEventListener("input", render);
+    refreshBtn.addEventListener("click", fetchMessages);
+    syncAuthUI();
+  </script>
+</body>
+</html>

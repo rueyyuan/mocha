@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <link rel="icon" type="image/jpeg" href="mocha.jpg">
+
+    <title>抹茶🍵的个人主页 | Welcome to Matcha's World</title>
+    <style>
+        :root {
+        --primary-color: #4facfe;
+        --secondary-color: #00f2fe;
+        --bg-color: #f4f8fb;
+        --card-bg: #ffffff;
+        --text-color: #2c3e50;
+        --text-light: #7f8c8d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            text-align: center;
+            padding: 60px 20px 70px;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .avatar {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 4px solid white;
+            object-fit: cover;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin-bottom: 15px;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            opacity: 0.95;
+            margin-bottom: 20px;
+            word-break: break-word;
+        }
+
+        /* 快捷导航按钮 */
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            display: inline-block;
+            padding: 8px 18px;
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* 主内容区域 */
+        .container {
+            max-width: 850px;
+            margin: -30px auto 40px;
+            padding: 0 16px;
+        }
+
+        /* 通用卡片样式 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+        }
+
+        .card h2 {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            margin-bottom: 16px;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 简介卡片样式 */
+        .intro-box {
+            background: #fff9fa;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px dashed #ffb6c1;
+            margin-bottom: 15px;
+        }
+
+        .intro-title {
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .intro-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .intro-list li {
+            display: flex;
+            align-items: flex-start;
+            font-size: 0.95rem;
+            color: #4A5568;
+            word-break: break-word;
+        }
+
+        .intro-list li span.icon {
+            margin-right: 8px;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        /* 可点击的账号链接标签 */
+        .mention-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+            background: #ffe3e8;
+            padding: 2px 8px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            word-break: break-all;
+        }
+
+        .mention-link:hover {
+            background: var(--primary-color);
+            color: white;
+            text-decoration: none;
+        }
+
+        /* 标签列表 */
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .tag {
+            background-color: #fff0f3;
+            color: var(--primary-color);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* 相册列表 - 九宫格适配 */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .gallery-item {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+        }
+
+        /* 视频专区样式 */
+        .video-item {
+            background: #fafafa;
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #f0f0f0;
+            margin-bottom: 20px;
+        }
+
+        .video-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .video-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .video-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .video-tag {
+            background: #fff0f3;
+            color: var(--primary-color);
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .video-date {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 12px;
+        }
+
+        /* 视频自适应容器（适配竖屏视频 9:16） */
+        .drive-video-container {
+            position: relative;
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto;
+            aspect-ratio: 9 / 16;
+            max-height: 70vh;
+            background-color: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .drive-video-container iframe,
+        .drive-video-container video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            object-fit: contain;
+        }
+
+        .video-note {
+            background: #ffffff;
+            border-left: 3px solid var(--primary-color);
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            color: #555;
+            margin-top: 12px;
+            border-radius: 4px;
+        }
+
+        /* 社交按钮 */
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 22px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(255, 117, 140, 0.3);
+            transition: all 0.3s ease;
+            width: auto;
+            max-width: 100%;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(255, 117, 140, 0.4);
+        }
+
+        /* 图片大图预览弹窗 (Lightbox) */
+        .lightbox-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .lightbox-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .lightbox-content {
+            max-width: 90%;
+            max-height: 85vh;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            object-fit: contain;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .lightbox-modal.active .lightbox-content {
+            transform: scale(1);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            color: #ffffff;
+            font-size: 35px;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .lightbox-close:hover {
+            color: var(--primary-color);
+        }
+
+        /* 页脚 */
+        footer {
+            text-align: center;
+            padding: 20px 15px;
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+
+        /* 移动端适配 */
+        @media (max-width: 600px) {
+            .hero {
+                padding: 45px 15px 55px;
+                border-bottom-left-radius: 20px;
+                border-bottom-right-radius: 20px;
+            }
+
+            .avatar {
+                width: 100px;
+                height: 100px;
+            }
+
+            .hero h1 {
+                font-size: 1.6rem;
+            }
+
+            .hero p {
+                font-size: 0.95rem;
+            }
+
+            .container {
+                margin-top: -25px;
+                padding: 0 12px;
+            }
+
+            .card {
+                padding: 20px 15px;
+                border-radius: 14px;
+            }
+
+            .card h2 {
+                font-size: 1.18rem;
+            }
+
+            .gallery-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 6px;
+            }
+
+            .gallery-item {
+                height: 100px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部 Banner 区域 -->
+    <header class="hero">
+        <img src="mocha.jpg" alt="抹茶🍵的头像" class="avatar zoomable-img">
+        <h1>抹茶🍵</h1>
+        <p>“人类需要爱和鼓励 于是我出现啦🪄”</p>
+        
+        <nav class="nav-buttons">
+            <a href="#about" class="nav-btn">关于她</a>
+            <a href="https://rueyyuan.github.io/ab/index2.html" target="_blank" rel="noopener noreferrer" class="nav-btn">💌 写给抹茶</a>
+            <a href="#videos" class="nav-btn">🎬 独家视频</a>
+            <a href="#gallery" class="nav-btn">📷 相册</a>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <!-- 板块 1：关于她 -->
+        <section class="card" id="about">
+            <h2>✨ 关于抹茶🍵</h2>
+            
+            <div class="intro-box">
+                <div class="intro-title">📢 个人说明书：</div>
+                <ul class="intro-list">
+                    <li><span class="icon">🍵</span> 后缀：🍵</li>
+                    <li><span class="icon">🍵</span> 虚拟圈新人杂谈主播，主业运营💻</li>
+                    <li><span class="icon">🍵</span> 迟到了，那肯定是在处理工作啦！Ｔ▽Ｔ</li>
+                    <li><span class="icon">🍵</span> 直播时间：晚12:15-3:30🔔</li>
+                    <li><span class="icon">🆔</span> 抖音号：58710436787</li>
+                </ul>
+            </div>
+            
+            <div class="tags">
+                <span class="tag">🌟 宝藏歌声</span>
+                <span class="tag">🎵 音乐达人</span>
+                <span class="tag">📷 记录日常</span>
+                <span class="tag">💖 独家记忆</span>
+            </div>
+        </section>
+
+        <!-- 板块 2：独家视频专区 -->
+        <section class="card" id="videos">
+            <h2>🎬 抹茶为你唱的歌</h2>
+            <p style="margin-bottom: 16px; color: var(--text-light); font-size: 0.9rem;">
+                这里收录了抹茶专门为你录制和演唱的歌曲视频：
+            </p>
+
+            <!-- 视频 1 (Google Drive 嵌入) -->
+            <div class="video-item">
+                <div class="video-header">
+                    <span class="video-title">🎥 演唱视频 1</span>
+                    <span class="video-tag">云端视频</span>
+                </div>
+                <div class="video-date">📅 录制时间：抹茶专属</div>
+                
+                <div class="drive-video-container">
+                    <iframe src="https://drive.google.com/file/d/1rWCt3gvHN50Gafp-wmQeQgAfkondd25h/preview" allow="autoplay" allowfullscreen></iframe>
+                </div>
+
+                <div class="video-note">
+                    💡 <strong>专属小记：</strong> 这是抹茶为你录唱的视频，声音超级温柔！
+                </div>
+            </div>
+
+            <!-- 视频 2 (本地 MP4 视频) -->
+            <div class="video-item">
+                <div class="video-header">
+                    <span class="video-title">🎥 演唱视频 2</span>
+                    <span class="video-tag">MP4 视频</span>
+                </div>
+                <div class="video-date">📅 录制时间：抹茶专属</div>
+                
+                <div class="drive-video-container">
+                    <video controls poster="ab.jpg" preload="metadata">
+                        <source src="video2.mp4" type="video/mp4">
+                        您的浏览器不支持 MP4 视频播放。
+                    </video>
+                </div>
+
+                <div class="video-note">
+                    💡 <strong>专属小记：</strong> 这是新增的本地 MP4 视频，点击播放即可观看！
+                </div>
+            </div>
+        </section>
+
+        <!-- 板块 3：精彩瞬间相册（9张 jpeg 照片） -->
+        <section class="card" id="gallery">
+            <h2>📷 精彩瞬间</h2>
+            <div class="gallery-grid">
+                <img src="photo1.jpeg" alt="照片 1" class="gallery-item zoomable-img">
+                <img src="photo2.jpeg" alt="照片 2" class="gallery-item zoomable-img">
+                <img src="photo3.jpeg" alt="照片 3" class="gallery-item zoomable-img">
+                <img src="photo4.jpeg" alt="照片 4" class="gallery-item zoomable-img">
+                <img src="photo5.jpeg" alt="照片 5" class="gallery-item zoomable-img">
+                <img src="photo6.jpeg" alt="照片 6" class="gallery-item zoomable-img">
+                <img src="photo7.jpeg" alt="照片 7" class="gallery-item zoomable-img">
+                <img src="photo8.jpeg" alt="照片 8" class="gallery-item zoomable-img">
+                <img src="photo9.jpeg" alt="照片 9" class="gallery-item zoomable-img">
+            </div>
+        </section>
+
+        <!-- 板块 4：关注抹茶（抖音跳转） -->
+        <section class="card" style="text-align: center;">
+            <h2>🔗 关注抹茶</h2>
+            <p style="margin-bottom: 20px; color: var(--text-light); font-size: 0.9rem;">点击下方按钮关注抹茶的最新动态：</p>
+            <div class="social-links">
+                <a href="https://www.douyin.com/user/MS4wLjABAAAAoE0Z5ne9HTD49wtqfeF3m2sr1b6c2LtJ7jkCnS5leK5SfGFPJS65ThOyQbBSOUPo?from_tab_name=main" target="_blank" rel="noopener noreferrer" class="btn">
+                    <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24">
+                        <path d="M19.589 6.686a4.793 4.793 0 0 1-3.77-4.245V2h-3.445v13.672a2.896 2.896 0 0 1-5.201 1.743l-.002-.001.002.001a2.895 2.895 0 0 1 3.183-4.51v-3.5a6.329 6.329 0 0 0-5.394 2.17A6.34 6.34 0 0 0 3.5 15.672c0 3.5 2.84 6.328 6.335 6.328 3.495 0 6.33-2.828 6.33-6.328V9.262a8.198 8.198 0 0 0 4.924 1.624V7.442a4.79 4.79 0 0 1-1.5-.756z"/>
+                    </svg>
+                    <span>跳转至抖音主页</span>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 图片大图查看弹窗 -->
+    <div class="lightbox-modal" id="lightboxModal">
+        <span class="lightbox-close" id="lightboxClose">&times;</span>
+        <img class="lightbox-content" id="lightboxImg" alt="大图查看">
+    </div>
+
+    <footer>
+        <p>Made with ❤️ for 抹茶 | Designed by 元
