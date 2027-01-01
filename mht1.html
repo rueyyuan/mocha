@@ -149,7 +149,7 @@
       submitPath: "/api/messages",
       streamer: "matcha",
       fallbackLocalOnError: false,
-      timeoutMs: 8000,
+      timeoutMs: 20000,
       snow: { enabled: true, maxCount: 65, minRadius: 1.4, maxRadius: 4.2, minSpeedY: 0.55, maxSpeedY: 1.65, wind: 0.35 }
     };
 
@@ -256,7 +256,9 @@
         contentInput.value = ""; counter.textContent = "0 / 500";
         setStatus(statusText, "投递成功，抹茶会看到的！", "ok");
       } catch (err) {
-        if (CONFIG.fallbackLocalOnError) {
+        if (err && err.name === "AbortError") {
+          setStatus(statusText, "连接后端超时（超过 20 秒），当前网络访问后端可能受限。", "err");
+        } else if (CONFIG.fallbackLocalOnError) {
           saveLocalHistory({ ...payload, timeText: "本地预览" });
           setStatus(statusText, "后端未连通，已暂存到本地记录。", "ok");
         } else {
