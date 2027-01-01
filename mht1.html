@@ -19,7 +19,6 @@
       --blue-glow: rgba(47, 124, 246, 0.22);
       --border: rgba(39, 98, 189, 0.14);
       --danger: #c44536;
-      --danger-soft: #fff0ee;
       --shadow: 0 20px 50px rgba(24, 67, 138, 0.1);
       --shadow-sm: 0 8px 20px rgba(24, 67, 138, 0.06);
       --radius-lg: 24px;
@@ -63,11 +62,10 @@
     .main-grid { display: grid; gap: clamp(14px, 2vw, 22px); grid-template-columns: 1fr; align-items: start; }
     .panel { padding: clamp(18px, 2.8vw, 28px); }
     .panel-title { margin: 0 0 18px; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .title-actions { display: flex; align-items: center; gap: 8px; }
     .field { margin-bottom: 18px; }
     label { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--ink); }
     .hint { font-size: 12px; font-weight: 400; color: var(--muted); }
-    input[type="text"], input[type="password"], textarea { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card-strong); color: var(--ink); font-family: inherit; font-size: 15px; padding: 13px 15px; outline: none; transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease; }
+    input[type="text"], textarea { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card-strong); color: var(--ink); font-family: inherit; font-size: 15px; padding: 13px 15px; outline: none; transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease; }
     input::placeholder, textarea::placeholder { color: #8ca0bd; }
     textarea { min-height: 170px; resize: vertical; line-height: 1.65; }
     input:focus, textarea:focus { background: #fff; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(47, 124, 246, 0.15); }
@@ -76,7 +74,6 @@
     .btn:disabled { opacity: 0.65; cursor: not-allowed; box-shadow: none; }
     .btn-outline { border: 1px solid rgba(47, 124, 246, 0.28); border-radius: 12px; padding: 9px 15px; font-size: 13.5px; font-weight: 600; cursor: pointer; color: var(--blue-dark); background: rgba(255, 255, 255, 0.88); text-decoration: none; display: inline-flex; align-items: center; }
     .ghost-btn { border: 1px solid var(--border); background: rgba(255, 255, 255, 0.72); color: var(--muted); border-radius: 10px; padding: 6px 11px; font-size: 12px; cursor: pointer; }
-    .ghost-btn.danger:hover { color: var(--danger); border-color: rgba(196, 69, 54, 0.35); background: var(--danger-soft); }
     .status { font-size: 13px; min-height: 20px; color: var(--muted); }
     .status.ok { color: var(--blue-dark); font-weight: 600; }
     .status.err { color: var(--danger); font-weight: 600; }
@@ -86,15 +83,6 @@
     .msg-author { color: var(--blue-dark); font-weight: 600; }
     .msg-body { margin: 0; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
     .empty { color: var(--muted); font-size: 13.5px; text-align: center; padding: 28px 12px; border: 1px dashed rgba(39, 98, 189, 0.22); border-radius: 16px; background: rgba(240, 247, 255, 0.55); line-height: 1.6; }
-    .admin-panel { display: none; }
-    .admin-panel.is-open { display: block; }
-    .admin-stats { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-dark); font-size: 12px; font-weight: 600; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 38, 74, 0.36); backdrop-filter: blur(6px); display: none; place-items: center; padding: 16px; z-index: 50; }
-    .modal-backdrop.is-open { display: grid; }
-    .modal { width: 100%; max-width: 400px; padding: 24px; background: rgba(255, 255, 255, 0.96); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 24px 60px rgba(15, 38, 74, 0.22); }
-    .modal h3 { margin: 0 0 6px; font-size: 18px; }
-    .modal p { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
     @media (min-width: 768px) { .main-grid { grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.95fr); } textarea { min-height: 210px; } }
     @media (min-width: 1100px) { .main-grid { grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.9fr); } }
     @media (max-width: 540px) { .hero-left { flex-direction: column; align-items: flex-start; } .hero-actions { width: 100%; } .hero-actions .btn-outline, .hero-actions .ghost-btn { flex: 1; justify-content: center; } .actions { flex-direction: column-reverse; align-items: stretch; } .btn { width: 100%; } .status { text-align: center; } }
@@ -123,9 +111,7 @@
 
       <div class="hero-actions">
         <button type="button" class="ghost-btn" id="toggleSnowBtn">雪花：开</button>
-        <a class="btn-outline" href="./mht2.html">完整后台</a>
-        <button type="button" class="btn-outline" id="openLoginBtn">登入后台</button>
-        <button type="button" class="ghost-btn" id="logoutBtn" style="display:none;">退出登入</button>
+        <a class="btn-outline" href="./mht2.html">后台登入</a>
       </div>
     </section>
 
@@ -154,48 +140,13 @@
         <div class="msg-list" id="localList"></div>
       </section>
     </div>
-
-    <section class="card panel admin-panel" id="adminPanel">
-      <div class="panel-title">
-        <span>后台投稿列表 <span class="admin-stats" id="adminCount">0 条</span></span>
-        <div class="title-actions">
-          <span class="status" id="adminStatus"></span>
-          <button type="button" class="ghost-btn" id="refreshAdminBtn">刷新</button>
-        </div>
-      </div>
-      <div class="msg-list" id="adminList"></div>
-    </section>
-  </div>
-
-  <div class="modal-backdrop" id="loginModal" aria-hidden="true">
-    <form class="modal" id="loginForm">
-      <h3>后台登入</h3>
-      <p>输入管理员账号与密码以查看抹茶收到的投稿。</p>
-      <div class="field">
-        <label for="adminUser">账号</label>
-        <input id="adminUser" name="username" type="text" autocomplete="username" required placeholder="例如：mocha" />
-      </div>
-      <div class="field">
-        <label for="adminPass">密码</label>
-        <input id="adminPass" name="password" type="password" autocomplete="current-password" required placeholder="请输入密码" />
-      </div>
-      <div class="status" id="loginStatus"></div>
-      <div class="modal-actions">
-        <button type="button" class="ghost-btn" id="closeLoginBtn">取消</button>
-        <button type="submit" class="btn" id="loginSubmitBtn">登入</button>
-      </div>
-    </form>
   </div>
 
   <script>
-    // 改成你的后端 HTTPS 域名（不要带末尾斜杠），例如 "https://api.example.com"
     const CONFIG = {
       apiBase: "https://mochamht.duckdns.org",
       avatarUrl: "https://rueyyuan.github.io/mocha/mocha.jpg",
       submitPath: "/api/messages",
-      loginPath: "/api/admin/login",
-      adminListPath: "/api/admin/messages",
-      adminDeleteBasePath: "/api/admin/messages/",
       streamer: "matcha",
       fallbackLocalOnError: false,
       timeoutMs: 8000,
@@ -203,7 +154,6 @@
     };
 
     const STORAGE_KEY = "matcha_marshmallow_sent_v2";
-    const TOKEN_KEY = "matcha_admin_token_v1";
 
     function apiUrl(path) {
       const base = (CONFIG.apiBase || "").replace(/\/+$/, "");
@@ -221,18 +171,6 @@
     const localList = document.getElementById("localList");
     const clearLocalBtn = document.getElementById("clearLocalBtn");
     const toggleSnowBtn = document.getElementById("toggleSnowBtn");
-    const openLoginBtn = document.getElementById("openLoginBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const loginModal = document.getElementById("loginModal");
-    const loginForm = document.getElementById("loginForm");
-    const closeLoginBtn = document.getElementById("closeLoginBtn");
-    const loginSubmitBtn = document.getElementById("loginSubmitBtn");
-    const loginStatus = document.getElementById("loginStatus");
-    const adminPanel = document.getElementById("adminPanel");
-    const adminCount = document.getElementById("adminCount");
-    const adminStatus = document.getElementById("adminStatus");
-    const refreshAdminBtn = document.getElementById("refreshAdminBtn");
-    const adminList = document.getElementById("adminList");
 
     (function initSnow() {
       const canvas = document.getElementById("snowCanvas");
@@ -277,107 +215,6 @@
     contentInput.addEventListener("input", () => { counter.textContent = `${contentInput.value.length} / 500`; });
 
     function setStatus(el, msg, type = "") { el.textContent = msg; el.className = `status ${type}`.trim(); }
-    function getToken() { return sessionStorage.getItem(TOKEN_KEY) || ""; }
-    function setToken(token) { token ? sessionStorage.setItem(TOKEN_KEY, token) : sessionStorage.removeItem(TOKEN_KEY); syncAdminUI(); }
-
-    function syncAdminUI() {
-      const loggedIn = Boolean(getToken());
-      openLoginBtn.style.display = loggedIn ? "none" : "inline-flex";
-      logoutBtn.style.display = loggedIn ? "inline-flex" : "none";
-      adminPanel.classList.toggle("is-open", loggedIn);
-      if (loggedIn) loadAdminMessages();
-    }
-
-    function openLoginModal() { setStatus(loginStatus, ""); loginModal.classList.add("is-open"); loginModal.setAttribute("aria-hidden", "false"); document.getElementById("adminUser").focus(); }
-    function closeLoginModal() { loginModal.classList.remove("is-open"); loginModal.setAttribute("aria-hidden", "true"); }
-
-    openLoginBtn.addEventListener("click", openLoginModal);
-    closeLoginBtn.addEventListener("click", closeLoginModal);
-    loginModal.addEventListener("click", (e) => { if (e.target === loginModal) closeLoginModal(); });
-    logoutBtn.addEventListener("click", () => { setToken(""); adminList.innerHTML = ""; adminCount.textContent = "0 条"; });
-
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const username = document.getElementById("adminUser").value.trim();
-      const password = document.getElementById("adminPass").value;
-      loginSubmitBtn.disabled = true;
-      setStatus(loginStatus, "正在验证……");
-      try {
-        const res = await fetch(apiUrl(CONFIG.loginPath), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username, password, streamer: CONFIG.streamer })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const token = data.token || data.access_token || "";
-        if (!token) throw new Error("未返回 token");
-        setToken(token); loginForm.reset(); closeLoginModal();
-      } catch (err) {
-        setStatus(loginStatus, `登入失败（${err.message || "请检查账号密码"}）`, "err");
-      } finally {
-        loginSubmitBtn.disabled = false;
-      }
-    });
-
-    async function loadAdminMessages() {
-      const token = getToken();
-      if (!token) return;
-      setStatus(adminStatus, "加载中……");
-      try {
-        const url = new URL(apiUrl(CONFIG.adminListPath), window.location.href);
-        url.searchParams.set("streamer", CONFIG.streamer);
-        const res = await fetch(url.toString(), { headers: { Authorization: `Bearer ${token}` } });
-        if (res.status === 401 || res.status === 403) { setToken(""); return; }
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const items = Array.isArray(data) ? data : (data.items || data.messages || data.data || []);
-        renderAdminMessages(items);
-        setStatus(adminStatus, "已同步", "ok");
-      } catch (err) {
-        setStatus(adminStatus, `加载失败（${err.message || "网络异常"}）`, "err");
-      }
-    }
-
-    function renderAdminMessages(items) {
-      adminCount.textContent = `${items.length} 条`;
-      if (!items.length) { adminList.innerHTML = `<div class="empty">目前还没有后台投稿。</div>`; return; }
-      adminList.innerHTML = "";
-      for (const item of items) {
-        const id = item.id ?? item._id ?? "";
-        const div = document.createElement("div"); div.className = "msg-item";
-        const meta = document.createElement("div"); meta.className = "msg-meta";
-        const author = document.createElement("span"); author.className = "msg-author"; author.textContent = item.nickname || "匿名";
-        const right = document.createElement("span"); right.style.display = "inline-flex"; right.style.alignItems = "center"; right.style.gap = "8px";
-        const time = document.createElement("span"); time.textContent = item.created_at || item.createdAt || item.timeText || "";
-        right.appendChild(time);
-        if (id !== "") {
-          const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "ghost-btn danger"; delBtn.textContent = "删除";
-          delBtn.addEventListener("click", () => deleteAdminMessage(id));
-          right.appendChild(delBtn);
-        }
-        meta.append(author, right);
-        const body = document.createElement("p"); body.className = "msg-body"; body.textContent = item.content || item.message || "";
-        div.append(meta, body); adminList.appendChild(div);
-      }
-    }
-
-    async function deleteAdminMessage(id) {
-      const token = getToken();
-      if (!token) return;
-      try {
-        const res = await fetch(apiUrl(`${CONFIG.adminDeleteBasePath}${encodeURIComponent(id)}`), {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        loadAdminMessages();
-      } catch (err) {
-        setStatus(adminStatus, `删除失败（${err.message || "网络异常"}）`, "err");
-      }
-    }
-
-    refreshAdminBtn.addEventListener("click", loadAdminMessages);
 
     function loadLocalHistory() {
       try { const raw = localStorage.getItem(STORAGE_KEY); const list = raw ? JSON.parse(raw) : []; return Array.isArray(list) ? list : []; } catch { return []; }
@@ -418,7 +255,6 @@
         saveLocalHistory({ ...payload, timeText: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) });
         contentInput.value = ""; counter.textContent = "0 / 500";
         setStatus(statusText, "投递成功，抹茶会看到的！", "ok");
-        if (getToken()) loadAdminMessages();
       } catch (err) {
         if (CONFIG.fallbackLocalOnError) {
           saveLocalHistory({ ...payload, timeText: "本地预览" });
@@ -432,7 +268,6 @@
     });
 
     renderLocalHistory();
-    syncAdminUI();
   </script>
 </body>
 </html>
